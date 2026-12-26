@@ -26,26 +26,24 @@ Gerar uma base fictícia de vendas e responder perguntas simples de análise:
 
 ## Como rodar
 
-1. Clone o repositório:
+Clone o repositório e entre na pasta:
 
-   ```bash
-   git clone https://github.com/fabinvendas/analise-vendas-python-sql.git
-   cd analise-vendas-python-sql
-   ```
+```bash
+git clone https://github.com/fabinvendas/analise-vendas-python-sql.git
+cd analise-vendas-python-sql
+```
 
-2. Execute o script Python:
+Execute o script Python:
 
-   ```bash
-   python analise_vendas.py
-   ```
+```bash
+python analise_vendas.py
+```
 
-   No Windows, se necessário, use `py analise_vendas.py`.
+No Windows, se necessário, use `py analise_vendas.py`. Veja o resultado no terminal e nos arquivos gerados `resumo_vendas.csv` e `vendas_ficticias.csv`.
 
-3. Veja o resultado no terminal e nos arquivos gerados `resumo_vendas.csv` e `vendas_ficticias.csv`.
+Para praticar SQL, abra `consultas.sql` em um banco SQLite (ou adapte as consultas ao seu banco) e execute os comandos na ordem.
 
-4. Para praticar SQL, abra `consultas.sql` em um banco SQLite (ou adapte as consultas ao seu banco) e execute os comandos na ordem.
-
-## O que aprendi / pratiquei
+## O que pratiquei
 
 - Geração e organização de dados fictícios
 - Cálculos de total, média e ranking com Python
