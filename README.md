@@ -26,12 +26,7 @@ Gerar uma base fictícia de vendas e responder perguntas simples de análise:
 
 ## Como rodar
 
-Clone o repositório e entre na pasta:
-
-```bash
-git clone https://github.com/fabinvendas/analise-vendas-python-sql.git
-cd analise-vendas-python-sql
-```
+Clone o repositório e entre na pasta com o comando: `git clone https://github.com/fabinvendas/analise-vendas-python-sql.git && cd analise-vendas-python-sql`
 
 Execute o script Python:
 
