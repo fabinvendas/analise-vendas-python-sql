@@ -1,0 +1,30 @@
+name: verificar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rodar a análise em Python
+        run: python analise_vendas.py
+      - name: Conferir o CSV gerado
+        run: cat resumo_vendas.csv
+      - name: Rodar as consultas SQL duas vezes (sem duplicar)
+        run: |
+          python - <<'PY'
+          import sqlite3
+          sql = open('consultas.sql', encoding='utf-8').read()
+          banco = sqlite3.connect(':memory:')
+          for vez in (1, 2):
+              banco.executescript(sql)
+              total = banco.execute('SELECT COUNT(*) FROM vendas').fetchone()[0]
+              print(f'Execução {vez}: {total} registros')
+              assert total == 10, total
+          PY
