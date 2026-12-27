@@ -1,49 +1,72 @@
-# Análise de Vendas com Python e SQL
+# Análise de vendas com Python e SQL
 
-Projeto de estudo de Fabio Henrique Ferreira para praticar análise de dados com Python e SQL.
+[![verificar](https://github.com/fabinvendas/analise-vendas-python-sql/actions/workflows/verificar.yml/badge.svg)](https://github.com/fabinvendas/analise-vendas-python-sql/actions/workflows/verificar.yml)
 
-> **Aviso:** todos os dados deste projeto são **fictícios** e foram criados apenas para fins de estudo. Não representam vendas, clientes ou empresas reais.
+Projeto de estudo para praticar análise de dados com Python e SQL. A pergunta é simples: numa base de vendas, quanto entrou, qual é o ticket médio e quais produtos puxam a receita?
 
-## Objetivo
+> Todos os dados são fictícios, criados só para estudo. Não representam vendas, clientes ou empresas reais.
 
-Gerar uma base fictícia de vendas e responder perguntas simples de análise:
+## Como funciona
 
-- Qual foi o valor total vendido?
-- Qual é o ticket médio por venda?
-- Qual é o produto mais vendido em quantidade?
-- Como consultar total por mês, produtos mais vendidos e clientes que mais compraram usando SQL?
+O script em Python gera 120 vendas fictícias de 2025, sempre com a mesma semente (`random.Random(42)`). Isso é de propósito: a saída é igual a cada execução, então dá para conferir as contas e comparar com o exemplo abaixo. Ele usa só a biblioteca padrão, sem instalar nada.
 
-## Tecnologias
-
-- **Python 3** (somente biblioteca padrão: `csv`, `random`, `collections` e `datetime`)
-- **SQL** (consultas de exemplo compatíveis com SQLite)
-- **CSV** para exportação do resumo
-
-## Arquivos
-
-- `analise_vendas.py` — gera vendas fictícias, calcula total, ticket médio e produto mais vendido, e exporta `resumo_vendas.csv` (além de `vendas_ficticias.csv`).
-- `consultas.sql` — criação da tabela `vendas`, registros fictícios de exemplo e consultas de análise.
+O arquivo `consultas.sql` responde perguntas parecidas em SQL (total por mês, top produtos, clientes que mais compraram), mas sobre uma base de exemplo menor, de 10 registros escritos à mão. São dois exercícios sobre o mesmo tema, não a mesma base — os totais dos dois não batem entre si, e é assim mesmo.
 
 ## Como rodar
 
-Clone o repositório e entre na pasta com o comando: `git clone https://github.com/fabinvendas/analise-vendas-python-sql.git && cd analise-vendas-python-sql`
-
-Execute o script Python:
-
 ```bash
+git clone https://github.com/fabinvendas/analise-vendas-python-sql.git
+cd analise-vendas-python-sql
 python analise_vendas.py
 ```
 
-No Windows, se necessário, use `py analise_vendas.py`. Veja o resultado no terminal e nos arquivos gerados `resumo_vendas.csv` e `vendas_ficticias.csv`.
+No Windows, se `python` não funcionar, tente `py analise_vendas.py`.
 
-Para praticar SQL, abra `consultas.sql` em um banco SQLite (ou adapte as consultas ao seu banco) e execute os comandos na ordem.
+Saída esperada:
+
+```text
+Vendas geradas: 120
+Receita total: R$ 124.921,90
+Ticket médio: R$ 1.041,02
+Produto mais vendido (quantidade): Teclado (84 unidades)
+Receita por produto:
+  Monitor: R$ 41.395,40 (46 unidades)
+  Cadeira de escritório: R$ 34.495,40 (46 unidades)
+  Webcam: R$ 17.493,00 (70 unidades)
+  Headset: R$ 13.593,20 (68 unidades)
+  Teclado: R$ 12.591,60 (84 unidades)
+  Mouse: R$ 5.353,30 (67 unidades)
+Resumo exportado para resumo_vendas.csv
+```
+
+Um detalhe que achei interessante: o Teclado é o mais vendido em quantidade, mas quem puxa a receita é o Monitor, com quase metade das unidades. Quantidade e receita contam histórias diferentes.
+
+Além de imprimir no terminal, o script grava `resumo_vendas.csv` (separado por `;`, para abrir direto no Excel em português) com uma linha por produto.
+
+## Rodando o SQL
+
+As consultas foram escritas para SQLite. Com a ferramenta de linha de comando instalada:
+
+```bash
+sqlite3 vendas.db < consultas.sql
+```
+
+O arquivo pode ser executado mais de uma vez no mesmo banco sem duplicar os registros de exemplo.
+
+## Arquivos
+
+```text
+analise_vendas.py   gera as vendas fictícias e calcula os indicadores
+consultas.sql       tabela, registros de exemplo e consultas de análise
+.github/workflows/  roda o Python e o SQL a cada push, para garantir que funciona
+```
 
 ## O que pratiquei
 
-- Geração e organização de dados fictícios
-- Cálculos de total, média e ranking com Python
-- Exportação de resultados em CSV
-- Consultas SQL com `GROUP BY`, `ORDER BY`, `SUM`, `COUNT` e `AVG`
+- Gerar dados fictícios de forma reproduzível e organizar com dicionários
+- Somar e agrupar com `Counter` e `defaultdict`, e formatar valores em reais
+- Exportar resultado em CSV
+- Consultas com `GROUP BY`, `ORDER BY`, `SUM`, `COUNT` e `AVG`, incluindo total por mês
 
 ## Autor
 
