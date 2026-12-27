@@ -1,11 +1,13 @@
 """
 Análise de vendas com dados fictícios — projeto de estudo.
 
-Este script gera vendas fictícias (nenhum dado real), calcula o total
-vendido, o ticket médio e o produto mais vendido, e exporta um resumo
-em CSV. Usa apenas a biblioteca padrão do Python 3.
+Gera 120 vendas fictícias (nenhum dado real), sempre com a mesma semente,
+para a saída ser igual a cada execução e dar para conferir as contas.
+Calcula receita total, ticket médio, produto mais vendido em quantidade
+e receita por produto, e exporta um resumo em CSV.
 
-Como rodar:
+Usa só a biblioteca padrão do Python 3. Como rodar:
+
     python analise_vendas.py
 """
 
@@ -14,7 +16,7 @@ import random
 from collections import Counter, defaultdict
 from datetime import date
 
-# Produtos fictícios e seus preços unitários (em reais).
+# Produtos fictícios e preços unitários em reais.
 PRODUTOS = {
     "Teclado": 149.90,
     "Mouse": 79.90,
@@ -24,93 +26,103 @@ PRODUTOS = {
     "Webcam": 249.90,
 }
 
-# Clientes fictícios, apenas para estudo.
 CLIENTES = [f"Cliente {numero:02d}" for numero in range(1, 21)]
 
 
-def gerar_vendas(quantidade=120):
-    """Gera uma lista de vendas fictícias de forma reproduzível."""
-    random.seed(42)  # mesma base a cada execução, para estudo
-    vendas = []
+def gerar_vendas(quantidade=120, semente=42):
+    """Gera vendas fictícias de 2025 de forma reproduzível."""
+    sorteio = random.Random(semente)
     produtos = list(PRODUTOS.items())
-    for venda_id in range(1, quantidade + 1):
-        produto, preco = random.choice(produtos)
-        itens = random.randint(1, 5)
-        mes = random.randint(1, 12)
-        dia = random.randint(1, 28)
+    vendas = []
+    for _ in range(quantidade):
+        produto, preco = sorteio.choice(produtos)
+        itens = sorteio.randint(1, 5)
+        mes = sorteio.randint(1, 12)
+        dia = sorteio.randint(1, 28)
         vendas.append(
             {
-                "id": venda_id,
                 "data": date(2025, mes, dia).isoformat(),
-                "cliente": random.choice(CLIENTES),
+                "cliente": sorteio.choice(CLIENTES),
                 "produto": produto,
                 "quantidade": itens,
                 "preco_unitario": round(preco, 2),
                 "valor_total": round(preco * itens, 2),
             }
         )
-    return sorted(vendas, key=lambda venda: venda["data"])
+    # Ordena por data e só depois numera, para o id acompanhar a ordem.
+    vendas.sort(key=lambda venda: venda["data"])
+    for venda_id, venda in enumerate(vendas, start=1):
+        venda["id"] = venda_id
+    return vendas
 
 
 def analisar(vendas):
-    """Calcula total, ticket médio e produto mais vendido."""
+    """Resume as vendas. Lista vazia devolve zeros, sem quebrar."""
+    if not vendas:
+        return {
+            "total": 0.0,
+            "ticket_medio": 0.0,
+            "mais_vendido": None,
+            "quantidade_mais_vendido": 0,
+            "receita_por_produto": {},
+            "quantidade_por_produto": {},
+        }
     total = sum(venda["valor_total"] for venda in vendas)
-    ticket_medio = total / len(vendas) if vendas else 0
     quantidades = Counter()
-    receita_por_produto = defaultdict(float)
+    receita = defaultdict(float)
     for venda in vendas:
         quantidades[venda["produto"]] += venda["quantidade"]
-        receita_por_produto[venda["produto"]] += venda["valor_total"]
-    produto_mais_vendido, unidades = quantidades.most_common(1)[0]
+        receita[venda["produto"]] += venda["valor_total"]
+    mais_vendido, quantidade = quantidades.most_common(1)[0]
     return {
-        "total_vendas": len(vendas),
-        "valor_total": round(total, 2),
-        "ticket_medio": round(ticket_medio, 2),
-        "produto_mais_vendido": produto_mais_vendido,
-        "unidades_produto_mais_vendido": unidades,
-        "receita_por_produto": dict(receita_por_produto),
+        "total": total,
+        "ticket_medio": total / len(vendas),
+        "mais_vendido": mais_vendido,
+        "quantidade_mais_vendido": quantidade,
+        "receita_por_produto": dict(receita),
+        "quantidade_por_produto": dict(quantidades),
     }
 
 
-def exportar_vendas(vendas, arquivo="vendas_ficticias.csv"):
-    """Exporta a base fictícia completa em CSV."""
-    campos = ["id", "data", "cliente", "produto", "quantidade", "preco_unitario", "valor_total"]
-    with open(arquivo, "w", newline="", encoding="utf-8") as destino:
-        escritor = csv.DictWriter(destino, fieldnames=campos)
-        escritor.writeheader()
-        escritor.writerows(vendas)
+def formatar_real(valor):
+    """Formata como R$ 1.234,56."""
+    texto = f"{valor:,.2f}"
+    return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def exportar_resumo(resumo, arquivo="resumo_vendas.csv"):
-    """Exporta as métricas principais em CSV."""
-    linhas = [
-        ("total_vendas", resumo["total_vendas"]),
-        ("valor_total", f"{resumo['valor_total']:.2f}"),
-        ("ticket_medio", f"{resumo['ticket_medio']:.2f}"),
-        ("produto_mais_vendido", resumo["produto_mais_vendido"]),
-        ("unidades_produto_mais_vendido", resumo["unidades_produto_mais_vendido"]),
-    ]
-    with open(arquivo, "w", newline="", encoding="utf-8") as destino:
-        escritor = csv.writer(destino)
-        escritor.writerow(["metrica", "valor"])
-        escritor.writerows(linhas)
+def exportar_resumo(resumo, caminho="resumo_vendas.csv"):
+    """Grava uma linha por produto, da maior receita para a menor."""
+    linhas = sorted(
+        resumo["receita_por_produto"].items(), key=lambda item: item[1], reverse=True
+    )
+    with open(caminho, "w", newline="", encoding="utf-8") as arquivo:
+        escritor = csv.writer(arquivo, delimiter=";")
+        escritor.writerow(["produto", "quantidade", "receita"])
+        for produto, receita in linhas:
+            quantidade = resumo["quantidade_por_produto"][produto]
+            escritor.writerow([produto, quantidade, f"{receita:.2f}"])
+    return caminho
 
 
 def main():
     vendas = gerar_vendas()
     resumo = analisar(vendas)
-    exportar_vendas(vendas)
-    exportar_resumo(resumo)
-    print("Análise de vendas (dados fictícios de estudo)")
-    print(f"Total de vendas: {resumo['total_vendas']}")
-    print(f"Valor total: R$ {resumo['valor_total']:.2f}")
-    print(f"Ticket médio: R$ {resumo['ticket_medio']:.2f}")
+    print(f"Vendas geradas: {len(vendas)}")
+    print(f"Receita total: {formatar_real(resumo['total'])}")
+    print(f"Ticket médio: {formatar_real(resumo['ticket_medio'])}")
     print(
-        "Produto mais vendido: "
-        f"{resumo['produto_mais_vendido']} "
-        f"({resumo['unidades_produto_mais_vendido']} unidades)"
+        "Produto mais vendido (quantidade): "
+        f"{resumo['mais_vendido']} ({resumo['quantidade_mais_vendido']} unidades)"
     )
-    print("Arquivos gerados: vendas_ficticias.csv e resumo_vendas.csv")
+    print("Receita por produto:")
+    ranking = sorted(
+        resumo["receita_por_produto"].items(), key=lambda item: item[1], reverse=True
+    )
+    for produto, receita in ranking:
+        quantidade = resumo["quantidade_por_produto"][produto]
+        print(f"  {produto}: {formatar_real(receita)} ({quantidade} unidades)")
+    caminho = exportar_resumo(resumo)
+    print(f"Resumo exportado para {caminho}")
 
 
 if __name__ == "__main__":
